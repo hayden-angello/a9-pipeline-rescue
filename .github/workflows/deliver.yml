@@ -128,7 +128,7 @@ jobs:
       contents: read
       id-token: write   # lets google-github-actions/auth mint the OIDC token for Workload Identity Federation
     environment:
-      name: production
+      name: prod
       url: ${{ steps.deploy.outputs.url }}
     steps:
       - uses: google-github-actions/auth@v2
