@@ -111,6 +111,9 @@ def logout():
     session.clear()
     return redirect(url_for("login"))
 
+# /health is what the pipeline smoke-tests: Cloud Run's front end reserves paths ending in "z",
+# so /healthz on a run.app URL gets Google's 404 and never reaches this container.
+@app.route("/health")
 @app.route("/healthz")
 def healthz():
     return {"status": "ok", "host": HOST, "target": TARGET}
