@@ -103,4 +103,4 @@ It read the failure correctly (curl exit 22 = HTTP 404 under `bash -e`), but bot
 - *"The app has no `/healthz` route."* It does. The same image returns 200 on `/healthz` in local Docker.
 - *"The smoke test hits the wrong URL."* A red herring. The two URLs are just Cloud Run's two URL formats for the same service.
 
-The real cause: Cloud Run's front end reserves some URL paths that end in "z", so
+The real cause: Cloud Run's front end reserves some URL paths that end in "z", so `/healthz` on a run.app URL gets Google's own 404 page and never reaches the container. Fixed in #12 by serving `/health`.
