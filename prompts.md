@@ -92,3 +92,15 @@ Exit code 22 is curl's code for an HTTP error status, and the `-f` flag tells cu
 To tell which it is, look at the revision's request logs in Cloud Logging. If the `/healthz` request shows up there, the app returned the 404, which is cause 1. If nothing shows up, the request never reached this service, which is cause 2. The Node.js 20 warning is unrelated noise again.
 
 Send the next one when ready.
+
+## Notes on Claude's log reading
+
+**1. Deploy dev (port): mostly right.**
+Its top guess was the actual bug: the app listened on a hard-coded port instead of reading `$PORT`. gunicorn was bound to `:5000` while Cloud Run probed 8080. It also correctly ruled out auth, IAM, and the image, and it suggested checking the revision's logs in Cloud Logging, which is how I confirmed it (`Listening at: http://0.0.0.0:5000` vs. `STARTUP TCP probe failed ... on port 8080`). One caveat: it said the filename (`2_deploy_dev_port.txt`) was what pointed it to the port. The log itself only says the startup probe timed out, so without that hint the cause would have been one of three equal guesses.
+
+**2. Smoke test (/healthz): wrong.**
+It read the failure correctly (curl exit 22 = HTTP 404 under `bash -e`), but both of its causes were wrong:
+- *"The app has no `/healthz` route."* It does. The same image returns 200 on `/healthz` in local Docker.
+- *"The smoke test hits the wrong URL."* A red herring. The two URLs are just Cloud Run's two URL formats for the same service.
+
+The real cause: Cloud Run's front end reserves some URL paths that end in "z", so
